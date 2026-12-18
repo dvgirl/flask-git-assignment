@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Flask Git Assignment</title>
   </head>
   <body>
@@ -12,24 +12,74 @@
     <h2>Send us a message</h2>
 
     {% if error %}
-      <p>{{ error }}</p>
+    <p>{{ error }}</p>
     {% endif %}
 
     <form method="post">
       <label>Name:</label>
-      <input type="text" name="name" value="{{ name }}" required>
-      <br><br>
+      <input type="text" name="name" value="{{ name }}" required />
+      <br /><br />
 
       <label>Email:</label>
-      <input type="email" name="email" value="{{ email }}" required>
-      <br><br>
+      <input type="email" name="email" value="{{ email }}" required />
+      <br /><br />
 
       <label>Message:</label>
-      <br>
+      <br />
       <textarea name="message" required>{{ message }}</textarea>
-      <br><br>
+      <br /><br />
 
       <button type="submit">Submit</button>
     </form>
+
+    <h1>My To-Do Application</h1>
+
+    <form id="todoForm">
+      <label>Item Name:</label>
+      <input type="text" id="itemName" placeholder="Enter item name" required />
+
+      <br /><br />
+
+      <label>Item Description:</label>
+      <textarea
+        id="itemDescription"
+        placeholder="Enter item description"
+        required
+      ></textarea>
+
+      <br /><br />
+
+      <button type="submit">Submit To-Do</button>
+    </form>
   </body>
+  <script>
+    document
+      .getElementById("todoForm")
+      .addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const itemName = document.getElementById("itemName").value;
+        const itemDescription =
+          document.getElementById("itemDescription").value;
+
+        try {
+          const response = await fetch("/submittodoitem", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              itemName: itemName,
+              itemDescription: itemDescription,
+            }),
+          });
+
+          const result = await response.json();
+          alert(result.message);
+        } catch (error) {
+          alert("Something went wrong!");
+          console.error(error);
+        }
+      });
+  </script>
 </html>
