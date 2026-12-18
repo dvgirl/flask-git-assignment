@@ -31,6 +31,35 @@ def create_app():
 
         return jsonify(data)
 
+    @app.post("/api/submissions")
+    def create_submission():
+        submission = request.get_json(silent=True)
+        fields = ("name", "email", "message")
+        if not isinstance(submission, dict) or any(
+            not isinstance(submission.get(field), str)
+            or not submission[field].strip()
+            for field in fields
+        ):
+            return jsonify({"error": "Please fill in all fields."}), 400
+
+        if not app.config["MONGO_URI"]:
+            return jsonify({"error": "MongoDB is not configured. Please set MONGO_URI."}), 503
+
+        document = {field: submission[field].strip() for field in fields}
+        try:
+            with MongoClient(app.config["MONGO_URI"]) as mongo:
+                collection = mongo[app.config["MONGO_DATABASE"]][
+                    app.config["MONGO_COLLECTION"]
+                ]
+                collection.insert_one(document)
+        except PyMongoError:
+            app.logger.exception("Could not save form submission")
+            return jsonify({
+                "error": "Could not save your data right now. Please try again."
+            }), 500
+
+        return jsonify({"message": "Submission saved successfully."}), 201
+
     @app.route("/", methods=["GET", "POST"])
     def index():
         error = None
@@ -49,19 +78,18 @@ def create_app():
                 error = "MongoDB is not configured. Please set MONGO_URI."
             else:
                 try:
-                    mongo = MongoClient(app.config["MONGO_URI"])
-                    database = mongo[app.config["MONGO_DATABASE"]]
-                    collection = database[app.config["MONGO_COLLECTION"]]
-                    collection.insert_one({
-                        "name": name,
-                        "email": email,
-                        "message": message,
-                    })
+                    with MongoClient(app.config["MONGO_URI"]) as mongo:
+                        database = mongo[app.config["MONGO_DATABASE"]]
+                        collection = database[app.config["MONGO_COLLECTION"]]
+                        collection.insert_one({
+                            "name": name,
+                            "email": email,
+                            "message": message,
+                        })
                 except PyMongoError:
                     app.logger.exception("Could not save form submission")
                     error = "Could not save your data right now. Please try again."
                 else:
-                    mongo.close()
                     return redirect(url_for("success"))
 
         return render_template(

@@ -1,19 +1,66 @@
-# Flask Git Assignment
+# Flask and Express Assignment
 
-This Flask project serves a page at `/` and JSON data from `data.json` at
-`/api`. The home page also includes a form that saves submissions to MongoDB
-Atlas.
+This project keeps the Assignment 2 Flask behavior and adds an Express
+frontend. The frontend serves a form for `name`, `email`, and `message`, then
+forwards submissions to Flask. Flask stores them in MongoDB and continues to
+serve the existing JSON data at `/api`.
+
+## Project layout
+
+- `frontend/` - Express server and browser form.
+- `backend/` - Flask application, templates, JSON data, and tests.
+- `docker-compose.yaml` - Runs both services on one Docker network.
+
+## Run with Docker Compose
+
+1. Copy `.env.example` to `.env` and set `MONGO_URI` to your MongoDB Atlas
+   connection string. The database and collection default to `assignment_app`
+   and `submissions`.
+2. Run `docker compose up --build`.
+3. Open `http://localhost:3000`. Flask is also reachable at
+   `http://localhost:5000`; its JSON data endpoint is `/api`.
+
+The form is served by Express and the Express server forwards submissions over
+the Compose network to Flask at `http://backend:5000/api/submissions`.
+MongoDB Atlas credentials are read from `.env`; do not commit that file.
 
 ## Run locally
 
-1. Create and activate a virtual environment.
-2. Install the packages with `pip install -r requirements.txt`.
-3. Set `MONGO_URI` to your MongoDB Atlas connection string. The database and
-   collection default to `assignment_app` and `submissions`; optionally set
-   `MONGO_DATABASE` and `MONGO_COLLECTION` to change them.
-4. Start the app with `python app.py` and open `http://127.0.0.1:5000/`.
-5. View the JSON response at `http://127.0.0.1:5000/api`.
+Start Flask from the `backend/` directory after installing
+`backend/requirements.txt` and setting `MONGO_URI`:
 
-The Atlas connection string is read from the environment, not stored in the
-source code. In Atlas, allow network access from your machine and use a
-database user with permission to insert documents into the selected database.
+```powershell
+cd backend
+python app.py
+```
+
+In another terminal, start Express:
+
+```powershell
+cd frontend
+npm install
+$env:BACKEND_URL = "http://localhost:5000"
+npm start
+```
+
+Open `http://localhost:3000`.
+
+## Tests
+
+From the project root, run:
+
+```powershell
+python -m unittest discover -s backend/tests
+```
+
+## Build and publish Docker Hub images
+
+Set `DOCKERHUB_USERNAME` in `.env`, sign in with `docker login`, then run:
+
+```powershell
+docker compose build
+docker compose push
+```
+
+This publishes `assignment-frontend:latest` and `assignment-backend:latest`
+under the configured Docker Hub account.

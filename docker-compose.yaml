@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    image: ${DOCKERHUB_USERNAME:-local}/assignment-backend:latest
+    environment:
+      MONGO_URI: ${MONGO_URI:-}
+      MONGO_DATABASE: ${MONGO_DATABASE:-assignment_app}
+      MONGO_COLLECTION: ${MONGO_COLLECTION:-submissions}
+    ports:
+      - "5000:5000"
+    networks:
+      - assignment-network
+
+  frontend:
+    build:
+      context: ./frontend
+    image: ${DOCKERHUB_USERNAME:-local}/assignment-frontend:latest
+    environment:
+      BACKEND_URL: http://backend:5000
+      PORT: 3000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    networks:
+      - assignment-network
+
+networks:
+  assignment-network:
+    driver: bridge
