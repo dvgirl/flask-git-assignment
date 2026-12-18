@@ -1,12 +1,17 @@
 [
   {
     "id": 1,
-    "title": "Main Branch",
-    "message": "This is the original main branch data."
+    "title": "Welcome",
+    "message": "Welcome to the updated Flask application."
   },
   {
     "id": 2,
     "title": "Flask API",
-    "message": "This data belongs to main branch."
+    "message": "This API is updated using Git branching."
+  },
+  {
+    "id": 3,
+    "title": "Git Assignment",
+    "message": "Practising Git merge conflict resolution."
   }
 ]
