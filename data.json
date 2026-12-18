@@ -1,12 +1,12 @@
 [
   {
     "id": 1,
-    "title": "Welcome",
-    "message": "This list is loaded from data.json."
+    "title": "Main Branch",
+    "message": "This is the original main branch data."
   },
   {
     "id": 2,
     "title": "Flask API",
-    "message": "Visit /api to get this data as JSON."
+    "message": "This data belongs to main branch."
   }
 ]
