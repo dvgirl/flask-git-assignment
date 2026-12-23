@@ -23,6 +23,8 @@ serve the existing JSON data at `/api`.
 The form is served by Express and the Express server forwards submissions over
 the Compose network to Flask at `http://backend:5000/api/submissions`.
 MongoDB Atlas credentials are read from `.env`; do not commit that file.
+Both service images use dedicated Dockerfiles, exclude local dependencies and
+secrets from their build contexts, and run as non-root users.
 
 ## Run locally
 
